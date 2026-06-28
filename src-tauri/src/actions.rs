@@ -63,6 +63,46 @@ fn build_system_prompt(prompt_template: &str) -> String {
     prompt_template.replace("${output}", "").trim().to_string()
 }
 
+/// Liest die optionale Live-Kontext-Datei (aktueller Inhalt) und liefert einen
+/// Prompt-Block zum Voranstellen, oder einen leeren String, wenn nicht
+/// konfiguriert / nicht lesbar. Auf MAX_CHARS gedeckelt, damit das lokale
+/// Modell-Kontextfenster + die Latenz im Rahmen bleiben.
+fn load_context_block(settings: &AppSettings) -> String {
+    const MAX_CHARS: usize = 6000;
+    let raw = match settings.context_resource_path.as_deref() {
+        Some(p) if !p.trim().is_empty() => p.trim().to_string(),
+        _ => return String::new(),
+    };
+    // ~/ am Anfang auf das Home-Verzeichnis expandieren.
+    let path = if let Some(rest) = raw.strip_prefix("~/") {
+        match std::env::var("HOME") {
+            Ok(home) => format!("{}/{}", home, rest),
+            Err(_) => raw,
+        }
+    } else {
+        raw
+    };
+    match std::fs::read_to_string(&path) {
+        Ok(content) => {
+            let mut content = content.trim().to_string();
+            if content.is_empty() {
+                return String::new();
+            }
+            if content.chars().count() > MAX_CHARS {
+                content = content.chars().take(MAX_CHARS).collect::<String>();
+            }
+            format!(
+                "Kontext des Nutzers (Vokabular, Eigennamen, Schreibstil, Business). Korrigiere und schreibe den Text so, dass er dazu passt:\n---\n{}\n---\n\n",
+                content
+            )
+        }
+        Err(e) => {
+            debug!("Live-Kontext-Datei nicht lesbar ('{}'): {}", path, e);
+            String::new()
+        }
+    }
+}
+
 /// Returns `true` when a transcription has no meaningful content to
 /// post-process (empty or whitespace-only). Used to skip the post-processing
 /// LLM call when nothing was actually transcribed, which would otherwise make
@@ -155,10 +195,14 @@ async fn post_process_transcription(settings: &AppSettings, transcription: &str)
         _ => (None, None),
     };
 
+    // Live-Kontext (z. B. CLAUDE.md / mooni-context.md) frisch einlesen und
+    // beiden Prompt-Pfaden voranstellen.
+    let context_block = load_context_block(settings);
+
     if provider.supports_structured_output {
         debug!("Using structured outputs for provider '{}'", provider.id);
 
-        let system_prompt = build_system_prompt(&prompt);
+        let system_prompt = format!("{}{}", context_block, build_system_prompt(&prompt));
         let user_content = transcription.to_string();
 
         // Handle Apple Intelligence separately since it uses native Swift APIs
@@ -273,7 +317,11 @@ async fn post_process_transcription(settings: &AppSettings, transcription: &str)
     }
 
     // Legacy mode: Replace ${output} variable in the prompt with the actual text
-    let processed_prompt = prompt.replace("${output}", transcription);
+    let processed_prompt = format!(
+        "{}{}",
+        context_block,
+        prompt.replace("${output}", transcription)
+    );
     debug!("Processed prompt length: {} chars", processed_prompt.len());
 
     match crate::llm_client::send_chat_completion(

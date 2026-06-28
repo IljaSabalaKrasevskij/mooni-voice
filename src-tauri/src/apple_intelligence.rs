@@ -1,75 +1,25 @@
-use std::ffi::{CStr, CString};
-use std::os::raw::{c_char, c_int};
+// Mooni Voice: Apple-Intelligence-Anbindung (Swift / FoundationModels) entfernt.
+//
+// Diese App nutzt lokale Nachbearbeitung ueber Ollama. Das urspruengliche
+// Swift-Bridge-Modul wurde aus dem Build genommen, weil die macOS Command Line
+// Tools auf dieser Maschine eine inkonsistente Swift-Toolchain/SDK-Kombination
+// haben (swiftc != SDK), wodurch `swiftc` den Stub nicht kompilieren kann.
+//
+// Reine Rust-Stubs halten die oeffentliche API stabil, ohne gegen Swift zu linken.
 
-// Define the response structure from Swift
-#[repr(C)]
-pub struct AppleLLMResponse {
-    pub response: *mut c_char,
-    pub success: c_int,
-    pub error_message: *mut c_char,
-}
-
-// Link to the Swift functions
-extern "C" {
-    pub fn is_apple_intelligence_available() -> c_int;
-    pub fn free_apple_llm_response(response: *mut AppleLLMResponse);
-}
-
-// Safe wrapper functions
+/// Apple Intelligence ist in diesem Build nicht verfuegbar.
 pub fn check_apple_intelligence_availability() -> bool {
-    unsafe { is_apple_intelligence_available() == 1 }
+    false
 }
 
-// Link to the Swift function for system prompt support
-extern "C" {
-    pub fn process_text_with_system_prompt_apple(
-        system_prompt: *const c_char,
-        user_content: *const c_char,
-        max_tokens: i32,
-    ) -> *mut AppleLLMResponse;
-}
-
-/// Process text with Apple Intelligence using separate system prompt and user content
+/// Stub: Apple Intelligence wird nicht unterstuetzt. Nutze einen anderen
+/// Post-Processing-Provider (z. B. den lokalen Ollama-/Custom-Provider).
 pub fn process_text_with_system_prompt(
-    system_prompt: &str,
-    user_content: &str,
-    max_tokens: i32,
+    _system_prompt: &str,
+    _user_content: &str,
+    _max_tokens: i32,
 ) -> Result<String, String> {
-    let system_cstr = CString::new(system_prompt).map_err(|e| e.to_string())?;
-    let user_cstr = CString::new(user_content).map_err(|e| e.to_string())?;
-
-    let response_ptr = unsafe {
-        process_text_with_system_prompt_apple(system_cstr.as_ptr(), user_cstr.as_ptr(), max_tokens)
-    };
-
-    if response_ptr.is_null() {
-        return Err("Null response from Apple LLM".to_string());
-    }
-
-    let response = unsafe { &*response_ptr };
-
-    let result = if response.success == 1 {
-        if response.response.is_null() {
-            Ok(String::new())
-        } else {
-            let c_str = unsafe { CStr::from_ptr(response.response) };
-            let rust_str = c_str.to_string_lossy().into_owned();
-            Ok(rust_str)
-        }
-    } else {
-        let error_c_str = if !response.error_message.is_null() {
-            unsafe { CStr::from_ptr(response.error_message) }
-        } else {
-            CStr::from_bytes_with_nul(b"Unknown error\0").unwrap()
-        };
-        let error_msg = error_c_str.to_string_lossy().into_owned();
-        Err(error_msg)
-    };
-
-    // Clean up the response
-    unsafe { free_apple_llm_response(response_ptr) };
-
-    result
+    Err("Apple Intelligence ist in diesem Mooni Voice-Build nicht verfuegbar".to_string())
 }
 
 #[cfg(test)]
@@ -77,8 +27,7 @@ mod tests {
     use super::*;
 
     #[test]
-    fn test_availability() {
-        let available = check_apple_intelligence_availability();
-        println!("Apple Intelligence available: {}", available);
+    fn test_availability_is_false() {
+        assert!(!check_apple_intelligence_availability());
     }
 }

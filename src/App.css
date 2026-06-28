@@ -1,28 +1,28 @@
 @import "tailwindcss";
 
+/* Festes dunkles Premium-Theme: dark:-Varianten greifen immer (Klasse statt media) */
+@custom-variant dark (&:where(.dark, .dark *));
+
 @theme {
-  /* Design tokens */
-  --color-text: #0f0f0f;
-  --color-background: #fbfbfb;
-  --color-background-ui: #da5893;
-  --color-logo-primary: #faa2ca;
-  --color-logo-stroke: #382731;
-  --color-text-stroke: #f6f6f6;
-  --color-mid-gray: #808080;
+  /* Design tokens — Mooni Premium (ein einziges, festes dunkles Theme) */
+  --color-text: #F7F5F2;
+  --color-background: #15131F;
+  --color-background-ui: #E8A33D;
+  --color-logo-primary: #E8A33D;
+  --color-logo-stroke: #FAF8F5;
+  --color-text-stroke: #15131F;
+  /* Helleres, warmes Sekundaer-Grau -> bessere Lesbarkeit + edlere Flaechen/Borders auf Dunkel */
+  --color-mid-gray: #9B96A6;
 }
 
 :root {
+  /* Festes dunkles Theme -> native Controls (Dropdowns, Scrollbars, Cursor) dunkel rendern */
+  color-scheme: dark;
+
   /* Typography */
   font-size: 15px;
   line-height: 24px;
   font-weight: 400;
-
-  /* Colors - Light Theme */
-  /* --color-text: #0f0f0f;
-  --color-background: #fbfbfb;
-  --color-logo-primary: #FAA2CA;
-  --color-logo-stroke: #382731;
-  --color-text-stroke: #f6f6f6; */
 
   /* Typography settings */
   font-synthesis: none;
@@ -38,10 +38,9 @@
     transparent 70%
   );
 
-  /* Log console surface — a subtle shade off the app background so the live log
-     viewer reads as a distinct console. In light mode this is a faint gray code
-     block (matching other surfaces); the dark theme overrides it below. */
-  --color-log-surface: color-mix(in srgb, var(--color-background), black 6%);
+  /* Log console surface — etwas dunkler als der (bereits dunkle) Hintergrund,
+     damit der Live-Log-Viewer als eigene Konsole liest. */
+  --color-log-surface: color-mix(in srgb, var(--color-background), black 18%);
 
   /* Apply colors */
   color: var(--color-text);
@@ -55,18 +54,6 @@
   flex-direction: column;
   justify-content: center;
   text-align: center;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    /* Colors - Dark Theme */
-    --color-text: #fbfbfb;
-    --color-background: #2c2b29;
-    --color-logo-primary: #f28cbb;
-    --color-logo-stroke: #fad1ed;
-    /* Just a bit darker than the (already dark) background, keeping its warm tint */
-    --color-log-surface: color-mix(in srgb, var(--color-background), black 15%);
-  }
 }
 
 /* macOS - tint native overlay scrollbar thumb */
