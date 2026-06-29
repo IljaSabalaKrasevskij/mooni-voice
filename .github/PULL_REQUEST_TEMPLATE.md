@@ -1,71 +1,24 @@
-## Before Submitting This PR
+<!-- Danke für deinen Beitrag zu Mooni Voice! -->
 
-<!--
-HANDY IS UNDERGOING A FEATURE FREEZE. IF YOU ARE SUBMITTING A PR WHICH IS A NEW FEATURE THAT THE COMMUNITY HAS NOT ASKED FOR: PREPARE TO BE REJECTED. IF THE COMMUNITY HAS ASKED FOR IT, OR YOU HAVE EXPLICITLY GATHERED SUPPORT IT MAY STILL BE CONSIDERED.
+## Was ändert dieser PR?
 
-BUG FIXES ARE THE TOP PRIORITY. THERE ARE 60+ ISSUES TO FIX.
--->
+<!-- Kurze Beschreibung: was und warum. -->
 
-**Please confirm you have done the following:**
+## Verbundenes Issue
 
-- [ ] I have searched [existing issues](https://github.com/cjpais/Handy/issues) and [pull requests](https://github.com/cjpais/Handy/pulls) (including closed ones) to ensure this isn't a duplicate
-- [ ] I have read [CONTRIBUTING.md](https://github.com/cjpais/Handy/blob/main/CONTRIBUTING.md)
+<!-- z. B. Fixes #123 -->
 
-**If this is a feature or change that was previously closed/rejected:**
+## Wie getestet?
 
-- [ ] I have explained in the description below why this should be reconsidered
-- [ ] I have gathered community feedback (link to discussion below)
+<!-- Plattform (macOS-Version, Chip), Schritte, Ergebnis. -->
+<!-- Rust-Tests: cd src-tauri && cargo test --lib -->
 
-## Human Written Description
+## Checkliste
 
-<!-- Describe your changes clearly and concisely
+- [ ] Code-Stil eingehalten (Rust: `cargo fmt`/`clippy`, TS: strikt)
+- [ ] Lokal getestet
+- [ ] Bei Bedarf Doku/README angepasst
 
-Please write 2-3 sentences in your own words explaining:
-- What problem you noticed or idea you had
-- Why you think this change matters
+## KI-Assistenz
 
-This section should be YOUR thinking, not AI-generated text. Even if AI helped write the code, we want to hear from you directly. Your perspective as a human is what makes contributions meaningful. Your PR may be rejected if you do not
-include a human-written description.
--->
-
-## Related Issues/Discussions
-
-<!-- Link to related issues, discussions, or previous PRs -->
-<!-- If reopening something previously closed, explain why this should be reconsidered -->
-
-Fixes #
-Discussion:
-
-## Community Feedback
-
-<!--
-PRs with community support are much more likely to be merged.
-
-For features: Link to a discussion where community members have expressed interest.
-For bug fixes: Link to the issue where others have confirmed the bug.
-
-If you haven't gathered feedback yet, consider starting a discussion first:
-https://github.com/cjpais/Handy/discussions
-
-It is not explicitly required to gather feedback, but it certainly helps your PR get merged.
--->
-
-## Testing
-
-<!-- Describe how you tested your changes and if you need help getting additional testing -->
-
-## Screenshots/Videos (if applicable)
-
-<!-- Add screenshots or videos demonstrating the change -->
-
-## AI Assistance
-
-<!-- AI-assisted PRs are welcome! Just let us know so we can review appropriately. -->
-
-- [ ] No AI was used in this PR
-- [ ] AI was used (please describe below)
-
-**If AI was used:**
-
-- Tools used:
-- How extensively:
+<!-- Optional: ob/womit KI genutzt wurde (z. B. Claude Code). -->
