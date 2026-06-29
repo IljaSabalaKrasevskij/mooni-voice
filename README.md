@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="docs/banner.png" alt="Mooni Voice — Sprich. Es steht da. Überall." width="680">
+</p>
+
 # Mooni Voice
 
 **Sprich. Es steht da. Überall.**
