@@ -42,3 +42,8 @@ blob-report/
 
 # Nix build output
 result
+
+# Bundled STT model — large (~456 MB), git-ignored. Regenerate before building:
+#   bash src-tauri/scripts/fetch-bundled-models.sh
+src-tauri/resources/models/parakeet-tdt-0.6b-v3-int8/
+src-tauri/assets/*.tar.gz

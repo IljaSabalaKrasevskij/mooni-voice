@@ -123,7 +123,7 @@ impl ModelManager {
                 name: "Parakeet V3".to_string(),
                 description: "Fast and accurate. Supports 25 European languages.".to_string(),
                 filename: "parakeet-tdt-0.6b-v3-int8".to_string(), // Directory name
-                url: Some("https://blob.handy.computer/parakeet-v3-int8.tar.gz".to_string()),
+                url: None, // Bundled inside the app (resources/models/) — no external download server
                 sha256: Some(
                     "43d37191602727524a7d8c6da0eef11c4ba24320f5b4730f1a2497befc2efa77".to_string(),
                 ),
@@ -182,29 +182,45 @@ impl ModelManager {
     }
 
     fn migrate_bundled_models(&self) -> Result<()> {
-        // Check for bundled models and copy them to user directory
-        let bundled_models = ["ggml-small.bin"]; // Add other bundled models here if any
+        // Directory-based models shipped inside the app bundle under
+        // resources/models/<name>/. Copied into the user models dir on first
+        // run (or re-supplied if the user deleted them) so the recommended
+        // model works fully offline, with no external download server.
+        let bundled_dir_models = ["parakeet-tdt-0.6b-v3-int8"];
 
-        for filename in &bundled_models {
+        for name in &bundled_dir_models {
             let bundled_path = self.app_handle.path().resolve(
-                &format!("resources/models/{}", filename),
+                &format!("resources/models/{}", name),
                 tauri::path::BaseDirectory::Resource,
             );
 
             if let Ok(bundled_path) = bundled_path {
-                if bundled_path.exists() {
-                    let user_path = self.models_dir.join(filename);
-
-                    // Only copy if user doesn't already have the model
+                if bundled_path.is_dir() {
+                    let user_path = self.models_dir.join(name);
                     if !user_path.exists() {
-                        info!("Migrating bundled model {} to user directory", filename);
-                        fs::copy(&bundled_path, &user_path)?;
-                        info!("Successfully migrated {}", filename);
+                        info!("Providing bundled model {} to user directory", name);
+                        Self::copy_dir_recursive(&bundled_path, &user_path)?;
+                        info!("Successfully provided bundled model {}", name);
                     }
                 }
             }
         }
 
+        Ok(())
+    }
+
+    /// Recursively copy a directory tree from `src` to `dst`.
+    fn copy_dir_recursive(src: &Path, dst: &Path) -> Result<()> {
+        fs::create_dir_all(dst)?;
+        for entry in fs::read_dir(src)? {
+            let entry = entry?;
+            let target = dst.join(entry.file_name());
+            if entry.file_type()?.is_dir() {
+                Self::copy_dir_recursive(&entry.path(), &target)?;
+            } else {
+                fs::copy(entry.path(), &target)?;
+            }
+        }
         Ok(())
     }
 
